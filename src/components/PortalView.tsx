@@ -322,7 +322,7 @@ export function PortalView({ onSelectPortal }: PortalViewProps) {
         window.setTimeout(() => {
           window.dispatchEvent(
             new CustomEvent('eduplay_navigate_module', {
-              detail: { module: sso.targetModule || 'assignment' },
+              detail: { module: sso.targetModule || 'exam_management' },
             })
           );
         }, 50);
@@ -369,7 +369,7 @@ export function PortalView({ onSelectPortal }: PortalViewProps) {
           userObj.role || data.sso_role || data.role || payloadObj.sso_role || ''
         ).trim();
         const rawTab = String(
-          data.tab || data.module || payloadObj.tab || payloadObj.module || 'assignment'
+          data.tab || data.module || payloadObj.tab || payloadObj.module || 'exam_management'
         ).trim();
         const rawToken = String(
           data.sso_token || data.ssoToken || data.token || payloadObj.sso_token || ''
@@ -394,7 +394,7 @@ export function PortalView({ onSelectPortal }: PortalViewProps) {
         window.setTimeout(() => {
           window.dispatchEvent(
             new CustomEvent('eduplay_navigate_module', {
-              detail: { module: res.targetModule || 'assignment' },
+              detail: { module: res.targetModule || 'exam_management' },
             })
           );
         }, 50);

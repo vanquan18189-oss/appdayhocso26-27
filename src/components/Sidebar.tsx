@@ -160,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
   }, []);
 
-  // Điều hướng màn hình mặc định sang 'assignment' ("Bài Tập Của Tôi" / "Nhiệm Vụ Học Tập") ngay khi học sinh đăng nhập vào hệ thống
+  // Điều hướng màn hình mặc định sang 'exam_management' ("Phòng Kiểm Tra & Ôn Luyện") ngay khi học sinh đăng nhập vào hệ thống
   const autoSwitchedStudentRef = useRef<string | null>(null);
 
   const handleSelectModuleItem = (moduleId: ActiveModule) => {
@@ -189,14 +189,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       if (!hasExplicitDashboard && autoSwitchedStudentRef.current !== studentSessionKey) {
         autoSwitchedStudentRef.current = studentSessionKey;
-        if (activeModule !== 'assignment') {
-          onSelectModule('assignment');
+        if (activeModule !== 'exam_management') {
+          onSelectModule('exam_management');
         }
       }
     }
   }, [userRole, currentStudent, activeModule, onSelectModule]);
 
-  // Reset flag when logging out so subsequent logins also default to 'assignment'
+  // Reset flag when logging out so subsequent logins also default to 'exam_management'
   useEffect(() => {
     const handleLogoutReset = () => {
       autoSwitchedStudentRef.current = null;
