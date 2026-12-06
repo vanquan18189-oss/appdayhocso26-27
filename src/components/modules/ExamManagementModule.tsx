@@ -3311,23 +3311,6 @@ return (
                       </td>
                       <td className="px-6 py-4 text-center">
                         <div className="flex items-center justify-center gap-1.5">
-                          {/* Quick QR / Sheet Export Button for single exam */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setExamExportModalState({
-                                isOpen: true,
-                                exams: [exam],
-                                titleContext: `Đề kiểm tra: ${exam.title}`,
-                              });
-                            }}
-                            className="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition-colors cursor-pointer flex items-center justify-center"
-                            title="Mã QR / Tải phiếu Word (.docx) của đề kiểm tra này"
-                          >
-                            <QrCode className="w-4 h-4" />
-                          </button>
-
                           <button 
                             onClick={() => setOpenActionMenuId(openActionMenuId === exam.id ? null : exam.id)}
                             className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 transition-colors cursor-pointer"
@@ -3341,22 +3324,7 @@ return (
                         {openActionMenuId === exam.id && (
                           <>
                             <div className="fixed inset-0 z-10" onClick={() => setOpenActionMenuId(null)}></div>
-                            <div className="absolute right-12 top-6 z-20 bg-white border border-slate-200 shadow-xl rounded-2xl p-2 flex flex-wrap items-center gap-2 max-w-[230px]">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setExamExportModalState({
-                                    isOpen: true,
-                                    exams: [exam],
-                                    titleContext: `Đề kiểm tra: ${exam.title}`,
-                                  });
-                                  setOpenActionMenuId(null);
-                                }}
-                                title="Mã QR / Tải phiếu (.docx)"
-                                className="p-2.5 rounded-xl border border-sky-100 text-sky-700 hover:bg-sky-50 transition-colors cursor-pointer"
-                              >
-                                <QrCode className="w-4 h-4 mx-auto" />
-                              </button>
+                            <div className="absolute right-12 top-6 z-20 bg-white border border-slate-200 shadow-xl rounded-2xl p-2 flex flex-wrap items-center gap-2 max-w-[200px]">
                               {userRole !== 'student' && perms.canAssign && (
                                 <button onClick={() => handleOpenAssignmentModal(exam)} title="Giao bài" className="p-2.5 rounded-xl border border-indigo-100 text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"><Rocket className="w-4 h-4 mx-auto" /></button>
                               )}

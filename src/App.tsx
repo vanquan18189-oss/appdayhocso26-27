@@ -89,13 +89,13 @@ export function App() {
   const [publicLessonId, setPublicLessonId] = useState<string | null>(() => extractLessonIdFromPath());
   const [publicGameId, setPublicGameId] = useState<string | null>(() => extractGameIdFromPath());
   const [showPortal, setShowPortal] = useState<boolean>(
-    () => !extractLessonIdFromPath() && !extractGameIdFromPath() && !initialSso?.authenticated
+    () => !extractLessonIdFromPath() && !extractGameIdFromPath() && !initialSso?.authenticated && !(typeof window !== 'undefined' && localStorage.getItem('eduplay_student_session'))
   );
   const [activeModule, setActiveModule] = useState<ModuleType>(
-    () => initialSso?.targetModule || 'dashboard'
+    () => initialSso?.targetModule || (typeof window !== 'undefined' && localStorage.getItem('eduplay_student_session') ? 'exam_management' : 'dashboard')
   );
   const [userRole, setUserRole] = useState<UserRole>(
-    () => initialSso?.role || 'teacher'
+    () => initialSso?.role || (typeof window !== 'undefined' && localStorage.getItem('eduplay_student_session') ? 'student' : 'teacher')
   );
   const [gameInitialTab, setGameInitialTab] = useState<'games' | 'store'>('games');
   
@@ -653,6 +653,7 @@ export function App() {
     if (selectedClass) setCurrentClass(selectedClass);
 
     if (role === 'student') {
+      setActiveModule('exam_management');
       const stObj: StudentRecord = userDetails?.student || {
         id: 'st-temp-1',
         stt: 1,
