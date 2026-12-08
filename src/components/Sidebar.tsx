@@ -589,19 +589,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     >
                       {studentName}
                     </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsStudentProfileModalOpen(true);
-                      }}
-                      title="Thông tin cá nhân & Đổi mật khẩu"
-                      aria-label="Chỉnh sửa thông tin cá nhân"
-                      id="student-edit-profile-btn"
-                      className="p-1 rounded-lg hover:bg-indigo-100/70 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
-                    >
-                      <SquarePen className="w-3.5 h-3.5 hover:scale-110 transition-transform" />
-                    </button>
+                    {userRole !== 'student' && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsStudentProfileModalOpen(true);
+                        }}
+                        title="Thông tin cá nhân & Đổi mật khẩu"
+                        aria-label="Chỉnh sửa thông tin cá nhân"
+                        id="student-edit-profile-btn"
+                        className="p-1 rounded-lg hover:bg-indigo-100/70 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+                      >
+                        <SquarePen className="w-3.5 h-3.5 hover:scale-110 transition-transform" />
+                      </button>
+                    )}
                   </div>
                   <div className="text-[11px] text-slate-500 font-semibold flex items-center gap-1.5 mt-0.5 truncate">
                     <span className="text-indigo-700 bg-white/80 px-1.5 py-0.2 rounded font-bold border border-indigo-100">{cleanStudentClass}</span>
@@ -880,6 +882,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           isOpen={isStudentProfileModalOpen}
           onClose={() => setIsStudentProfileModalOpen(false)}
           student={activeStudent}
+          userRole={userRole}
           onUpdateSuccess={(updated) => {
             setEffectiveStudent(updated);
             setProfileToast({

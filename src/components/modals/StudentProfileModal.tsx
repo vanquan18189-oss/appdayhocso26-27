@@ -21,7 +21,7 @@ import {
   RefreshCw,
   School
 } from 'lucide-react';
-import { StudentRecord } from '../../types';
+import { StudentRecord, UserRole } from '../../types';
 import { ANIMAL_AVATARS, getStudentAvatarByName, getStudentAvatarSource } from '../common/AnimalAvatars';
 import { addOrUpdateStudentInClass, getStandardClassName } from '../../services/studentStorageService';
 import { auth, db } from '../../firebaseConfig';
@@ -38,14 +38,17 @@ interface StudentProfileModalProps {
   onClose: () => void;
   student: StudentRecord | null;
   onUpdateSuccess?: (updatedStudent: StudentRecord) => void;
+  userRole?: UserRole;
 }
 
 export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
   isOpen,
   onClose,
   student,
-  onUpdateSuccess
+  onUpdateSuccess,
+  userRole
 }) => {
+  const isStudent = userRole === 'student';
   const [activeTab, setActiveTab] = useState<'profile' | 'password'>('profile');
 
   // Profile Form States
@@ -515,29 +518,35 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                   <div className="flex flex-col items-center gap-1.5 shrink-0">
                     <div className="relative">
                       {renderCurrentAvatar('w-16 h-16 sm:w-18 sm:h-18')}
-                      <label 
-                        htmlFor="student-avatar-upload"
-                        className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-md cursor-pointer transition-colors border-2 border-white flex items-center justify-center"
-                        title="Tải ảnh từ máy tính"
-                      >
-                        <Camera className="w-3.5 h-3.5" />
-                      </label>
-                      <input
-                        id="student-avatar-upload"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleImageUpload}
-                      />
+                      {!isStudent && (
+                        <label 
+                          htmlFor="student-avatar-upload"
+                          className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-md cursor-pointer transition-colors border-2 border-white flex items-center justify-center"
+                          title="Tải ảnh từ máy tính"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                        </label>
+                      )}
+                      {!isStudent && (
+                        <input
+                          id="student-avatar-upload"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleImageUpload}
+                        />
+                      )}
                     </div>
-                    <label
-                      htmlFor="student-avatar-upload"
-                      className="text-[10px] font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs cursor-pointer transition-all inline-flex items-center gap-1 active:scale-95"
-                      title="Bấm để tải ảnh đại diện từ máy tính"
-                    >
-                      <Upload className="w-3 h-3" />
-                      <span>Cập nhật ảnh</span>
-                    </label>
+                    {!isStudent && (
+                      <label
+                        htmlFor="student-avatar-upload"
+                        className="text-[10px] font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs cursor-pointer transition-all inline-flex items-center gap-1 active:scale-95"
+                        title="Bấm để tải ảnh đại diện từ máy tính"
+                      >
+                        <Upload className="w-3 h-3" />
+                        <span>Cập nhật ảnh</span>
+                      </label>
+                    )}
                   </div>
 
                   {/* Animal Presets Grid */}
@@ -550,11 +559,15 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                           <button
                             key={item.id}
                             type="button"
+                            disabled={isStudent}
                             onClick={() => {
+                              if (isStudent) return;
                               setAvatar(item.id);
                               setCustomAvatarPreview(null);
                             }}
-                            className={`p-1.5 rounded-xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer ${
+                            className={`p-1.5 rounded-xl border-2 flex flex-col items-center justify-center transition-all ${
+                              isStudent ? 'opacity-70 cursor-default' : 'cursor-pointer'
+                            } ${
                               isSelected
                                 ? 'border-indigo-600 bg-white shadow-sm scale-105 ring-2 ring-indigo-300'
                                 : 'border-slate-200/80 bg-white/70 hover:bg-white hover:border-indigo-200'
@@ -624,8 +637,9 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Nhập họ và tên..."
+                      readOnly={isStudent}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-bold text-slate-800 transition-all bg-white"
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-bold text-slate-800 transition-all ${isStudent ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'}`}
                     />
                   </div>
                 </div>
@@ -642,7 +656,8 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                         value={dob}
                         onChange={(e) => setDob(e.target.value)}
                         placeholder="dd/mm/yyyy (vd: 15/08/2014)"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all bg-white"
+                        readOnly={isStudent}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all ${isStudent ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'}`}
                       />
                     </div>
                   </div>
@@ -654,8 +669,9 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        onClick={() => setGender('Nam')}
-                        className={`py-2 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        disabled={isStudent}
+                        onClick={() => !isStudent && setGender('Nam')}
+                        className={`py-2 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all ${isStudent ? 'opacity-70 cursor-default' : 'cursor-pointer'} ${
                           gender === 'Nam'
                             ? 'bg-blue-50 border-blue-400 text-blue-700 shadow-xs'
                             : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -667,8 +683,9 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setGender('Nữ')}
-                        className={`py-2 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        disabled={isStudent}
+                        onClick={() => !isStudent && setGender('Nữ')}
+                        className={`py-2 px-3 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-all ${isStudent ? 'opacity-70 cursor-default' : 'cursor-pointer'} ${
                           gender === 'Nữ'
                             ? 'bg-pink-50 border-pink-400 text-pink-700 shadow-xs'
                             : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -693,7 +710,8 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="Số điện thoại liên hệ..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all bg-white"
+                        readOnly={isStudent}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all ${isStudent ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'}`}
                       />
                     </div>
                   </div>
@@ -709,7 +727,8 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                         value={parentName}
                         onChange={(e) => setParentName(e.target.value)}
                         placeholder="Họ tên bố/mẹ..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all bg-white"
+                        readOnly={isStudent}
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all ${isStudent ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'}`}
                       />
                     </div>
                   </div>
@@ -726,7 +745,8 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Thôn/Xóm, Xã Trực Khang..."
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all bg-white"
+                      readOnly={isStudent}
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-semibold text-slate-800 transition-all ${isStudent ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'}`}
                     />
                   </div>
                 </div>
@@ -741,33 +761,35 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                 >
                   Đóng
                 </button>
-                <button
-                  type="submit"
-                  id="student-profile-save-btn"
-                  disabled={isSaving || isSavedSuccess}
-                  className={`px-5 py-2.5 rounded-xl text-white text-xs font-black shadow-md flex items-center gap-2 transition-all cursor-pointer disabled:opacity-85 ${
-                    isSavedSuccess
-                      ? 'bg-emerald-600 shadow-emerald-500/25 ring-2 ring-emerald-300 scale-102'
-                      : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-indigo-500/20 active:scale-98'
-                  }`}
-                >
-                  {isSaving ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Đang lưu...</span>
-                    </>
-                  ) : isSavedSuccess ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-white animate-bounce" />
-                      <span>Lưu thành công!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5" />
-                      <span>Lưu thông tin</span>
-                    </>
-                  )}
-                </button>
+                {!isStudent && (
+                  <button
+                    type="submit"
+                    id="student-profile-save-btn"
+                    disabled={isSaving || isSavedSuccess}
+                    className={`px-5 py-2.5 rounded-xl text-white text-xs font-black shadow-md flex items-center gap-2 transition-all cursor-pointer disabled:opacity-85 ${
+                      isSavedSuccess
+                        ? 'bg-emerald-600 shadow-emerald-500/25 ring-2 ring-emerald-300 scale-102'
+                        : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-indigo-500/20 active:scale-98'
+                    }`}
+                  >
+                    {isSaving ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Đang lưu...</span>
+                      </>
+                    ) : isSavedSuccess ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-white animate-bounce" />
+                        <span>Lưu thành công!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Lưu thông tin</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </form>
           )}
