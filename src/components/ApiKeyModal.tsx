@@ -88,9 +88,10 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose }) => 
               onChange={(e) => setModel(e.target.value)}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
             >
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Mặc định - Nhanh, thông minh & ổn định)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Mặc định - Đa nhiệm & ổn định cao)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Flash 3 Preview thế hệ mới)</option>
               <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Flash Lite siêu tốc)</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Flash đa nhiệm ổn định)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Hydrogen nâng cao)</option>
             </select>
           </div>
 

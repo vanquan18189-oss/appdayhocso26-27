@@ -613,27 +613,191 @@ export function deleteStudentFromClass(className: string, studentId: string): St
 }
 
 /**
- * Clear all students in a class
+ * Clear all students in a class across localStorage and Firestore
  */
-export function clearAllStudentsInClass(className: string): { success: boolean; error?: string; remainingStudents: StudentRecord[] } {
+export async function clearAllStudentsInClass(className: string): Promise<{ success: boolean; error?: string; remainingStudents: StudentRecord[] }> {
   try {
     const stdName = getStandardClassName(className);
     const classKey = normalizeClassKey(className);
-    saveStudentsToLocalStorage(stdName, []);
-    localStorage.removeItem(`eduplay_students_${classKey}`);
-    localStorage.removeItem(`eduplay_students_${classKey.toLowerCase()}`);
-    syncClassStudentsToFirestore(stdName, []).catch(() => {});
+    const shortKey = classKey.replace(/^lớp\s*/i, '').trim().toUpperCase();
 
-    window.dispatchEvent(
-      new CustomEvent('student-data-updated', {
-        detail: {
-          className: stdName,
-          action: 'all-cleared',
-          count: 0,
-          timestamp: Date.now()
+    // 1. LocalStorage cleanup
+    saveStudentsToLocalStorage(stdName, []);
+    saveStudentsToLocalStorage(classKey, []);
+    saveStudentsToLocalStorage(shortKey, []);
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(`eduplay_students_${stdName}`);
+        localStorage.removeItem(`eduplay_students_${classKey}`);
+        localStorage.removeItem(`eduplay_students_${shortKey}`);
+        localStorage.removeItem(`eduplay_students_${classKey.toLowerCase()}`);
+        localStorage.removeItem(`eduplay_students_raw_${stdName}`);
+        localStorage.removeItem(`eduplay_students_raw_${classKey}`);
+        localStorage.removeItem(`eduplay_students_raw_${shortKey}`);
+        localStorage.setItem(`eduplay_cleared_${classKey}`, 'true');
+        localStorage.setItem(`eduplay_cleared_${shortKey}`, 'true');
+      } catch (e) {
+        console.warn('LocalStorage clear error:', e);
+      }
+    }
+
+    // 2. Firestore cleanup
+    if (db) {
+      try {
+        const rosterDocKeys = [
+          classKey,
+          classKey.toLowerCase(),
+          shortKey,
+          shortKey.toLowerCase(),
+          stdName,
+          stdName.toLowerCase(),
+          `lớp_${shortKey.toLowerCase()}`
+        ];
+
+        for (const k of rosterDocKeys) {
+          if (!k) continue;
+          try {
+            const rosterRef = doc(db, 'class_rosters', k);
+            await trackedSetDoc(
+              rosterRef,
+              {
+                className: stdName,
+                classKey: shortKey,
+                totalStudents: 0,
+                male: 0,
+                female: 0,
+                students: [],
+                updatedAt: new Date().toISOString()
+              },
+              { merge: true }
+            );
+          } catch (err) {
+            console.warn(`Error updating roster doc ${k}:`, err);
+          }
         }
-      })
-    );
+
+        // Query and clear matching class_rosters docs
+        try {
+          const rostersSnap = await getDocs(collection(db, 'class_rosters'));
+          const batch = trackedWriteBatch(db);
+          let batchCount = 0;
+          rostersSnap.forEach((d) => {
+            const data = d.data();
+            const dName = String(data.className || data.name || d.id || '').trim().toUpperCase();
+            if (
+              dName === stdName.toUpperCase() ||
+              dName === shortKey.toUpperCase() ||
+              d.id.toUpperCase() === classKey.toUpperCase() ||
+              d.id.toUpperCase() === shortKey.toUpperCase()
+            ) {
+              batch.set(d.ref, {
+                totalStudents: 0,
+                male: 0,
+                female: 0,
+                students: [],
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+              batchCount++;
+            }
+          });
+          if (batchCount > 0) {
+            await batch.commit();
+          }
+        } catch (err) {
+          console.warn('Batch clearing class_rosters error:', err);
+        }
+
+        // Delete individual student documents from 'students' collection where class matches
+        try {
+          const studentCols = collection(db, 'students');
+          const queries = [
+            query(studentCols, where('className', '==', stdName)),
+            query(studentCols, where('className', '==', shortKey)),
+            query(studentCols, where('classId', '==', shortKey)),
+            query(studentCols, where('classId', '==', classKey)),
+            query(studentCols, where('class', '==', stdName)),
+            query(studentCols, where('class', '==', shortKey))
+          ];
+
+          const studentDocsToDelete = new Map<string, any>();
+          for (const q of queries) {
+            try {
+              const snap = await getDocs(q);
+              snap.forEach((d) => {
+                studentDocsToDelete.set(d.id, d.ref);
+              });
+            } catch {}
+          }
+
+          if (studentDocsToDelete.size > 0) {
+            const batch = trackedWriteBatch(db);
+            let count = 0;
+            for (const [_, ref] of studentDocsToDelete) {
+              batch.delete(ref);
+              count++;
+              if (count >= 400) {
+                await batch.commit();
+                count = 0;
+              }
+            }
+            if (count > 0) {
+              await batch.commit();
+            }
+          }
+        } catch (err) {
+          console.warn('Error clearing individual student docs in Firestore:', err);
+        }
+
+        // Update classes collection docs if exist
+        try {
+          const classesSnap = await getDocs(collection(db, 'classes'));
+          const batch = trackedWriteBatch(db);
+          let cCount = 0;
+          classesSnap.forEach((d) => {
+            const data = d.data();
+            const dName = String(data.className || data.name || d.id || '').trim().toUpperCase();
+            if (
+              dName === stdName.toUpperCase() ||
+              dName === shortKey.toUpperCase() ||
+              d.id.toUpperCase() === classKey.toUpperCase() ||
+              d.id.toUpperCase() === shortKey.toUpperCase()
+            ) {
+              batch.set(d.ref, {
+                totalStudents: 0,
+                male: 0,
+                female: 0,
+                students: [],
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+              cCount++;
+            }
+          });
+          if (cCount > 0) {
+            await batch.commit();
+          }
+        } catch (err) {
+          console.warn('Error updating classes collection docs:', err);
+        }
+      } catch (firestoreErr: any) {
+        console.warn('Firestore clear error:', firestoreErr);
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('student-data-updated', {
+          detail: {
+            className: stdName,
+            classKey: shortKey,
+            action: 'all-cleared',
+            count: 0,
+            timestamp: Date.now()
+          }
+        })
+      );
+      window.dispatchEvent(new Event('eduplay_students_updated'));
+    }
 
     return { success: true, remainingStudents: [] };
   } catch (err: any) {

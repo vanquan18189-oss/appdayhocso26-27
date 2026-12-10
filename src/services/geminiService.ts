@@ -4,14 +4,15 @@ import { cleanQuestionMath } from '../utils/mathFormatter';
 import { TECHNOLOGY_GRADE3_FINAL_EXAM_BLUEPRINT, ExamBlueprint } from '../config/examBlueprints';
 import { isMeaninglessAnswer } from '../utils/essayGuard';
 
-export const DEFAULT_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_MODEL = 'gemini-2.5-flash';
 export const FALLBACK_MODEL = 'gemini-3.1-flash-lite';
 export const GEMINI_MODEL = DEFAULT_MODEL;
 export const LIVE_GEMINI_MODEL = 'gemini-3.8-live';
 export const FALLBACK_GEMINI_MODELS = [
-  'gemini-4-hydrogen',
+  'gemini-2.5-flash',
+  'gemini-3-flash-preview',
   'gemini-3.1-flash-lite',
-  'gemini-2.5-flash'
+  'gemini-4-hydrogen'
 ];
 
 export const CACHED_WORKING_MODEL_KEY = 'eduplay_cached_working_model_v5';

@@ -700,9 +700,10 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-slate-900 font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   <option value="">Tự động ưu tiên (Mặc định: gemini-2.5-flash / Đã nhớ)</option>
-                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Mặc định - Nhanh, thông minh & ổn định)</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Mặc định - Đa nhiệm & ổn định cao)</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview (Flash 3 Preview thế hệ mới)</option>
                   <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Flash Lite siêu tốc & tiết kiệm)</option>
-                  <option value="gemini-2.5-flash">gemini-2.5-flash (Flash đa nhiệm ổn định)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Hydrogen nâng cao)</option>
                 </select>
                 <p className="text-[11px] text-slate-500 mt-1.5">
                   {activeRole === 'admin'

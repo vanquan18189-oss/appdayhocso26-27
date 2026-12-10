@@ -23,8 +23,8 @@ const appFb = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(appFb);
 
 // Modern supported models (excluding deprecated models)
-const RECOMMENDED_MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
-const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const RECOMMENDED_MODELS = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+const DEFAULT_MODEL = 'gemini-2.5-flash';
 const LIVE_MODEL = 'gemini-3.8-live';
 const ALLOWED_LIVE_MODELS = new Set(['gemini-3.8-live', 'gemini-3.8-live-extended-thinking']);
 const ALLOWED_LIVE_VOICES = new Set(['Puck', 'Charon', 'Kore', 'Fenrir', 'Zephyr']);
@@ -33,13 +33,10 @@ function sanitizeModelName(model?: string): string {
   if (!model || typeof model !== 'string') return DEFAULT_MODEL;
   const trimmed = model.trim();
   const m = trimmed.toLowerCase();
-  // Map deprecated or non-text models to standard modern default model
   if (
     !m ||
-    m.includes('1.5') ||
-    m.includes('2.0') ||
-    m.includes('pro-latest') ||
-    m.includes('flash-latest') ||
+    m.includes('1.5-pro-latest') ||
+    m.includes('1.5-flash-latest') ||
     m === 'gemini-pro' ||
     m === 'gemini-3.8-flash' ||
     m.includes('image') ||

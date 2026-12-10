@@ -1,8 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import mammoth from 'mammoth';
 
-const RECOMMENDED_MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
-const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const RECOMMENDED_MODELS = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+const DEFAULT_MODEL = 'gemini-2.5-flash';
 
 function sanitizeModelName(model?: string): string {
   if (!model || typeof model !== 'string') return DEFAULT_MODEL;
@@ -10,10 +10,8 @@ function sanitizeModelName(model?: string): string {
   const m = trimmed.toLowerCase();
   if (
     !m ||
-    m.includes('1.5') ||
-    m.includes('2.0') ||
-    m.includes('pro-latest') ||
-    m.includes('flash-latest') ||
+    m.includes('1.5-pro-latest') ||
+    m.includes('1.5-flash-latest') ||
     m === 'gemini-pro' ||
     m === 'gemini-3.8-flash' ||
     m.includes('image') ||
